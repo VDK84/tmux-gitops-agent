@@ -57,6 +57,10 @@ RUN printf 'set -g mouse on\nset -g history-limit 50000\nset -g base-index 1\nse
     && printf 'alias sync-clean="for d in /workspace/*/.git; do repo=\$(dirname \$d); echo \"==> Netejant \$repo\"; git -C \$repo fetch origin && git -C \$repo checkout main && git -C \$repo reset --hard origin/main && git -C \$repo clean -fd; done"\nalias agy="gemini"\n' >> /root/.bashrc \
     && printf '\n# Auto-enganxar a la sessió tmux en entrar per SSH interactiu\nif [[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]] && [[ $- == *i* ]]; then\n  exec tmux new-session -A -s agent\nfi\n' >> /root/.bashrc
 
+# 6. Confia la CA arrel de Smallstep (Git/registres interns *.rusc.local)
+COPY step-root-ca.crt /usr/local/share/ca-certificates/step-root-ca.crt
+RUN update-ca-certificates
+
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
