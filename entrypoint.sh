@@ -75,6 +75,11 @@ if [ -d "/workspace/ia-agent" ]; then
     ln -sfn /workspace/ia-agent/skills /root/.pi/agent/skills
     # El pod no resol RAIMAX392 (només mDNS) -> models.pod.json usa la IP directa
     ln -sfn /workspace/ia-agent/pi/models.pod.json /root/.pi/agent/models.json
+    # settings.pod.json: paquet pi (packages) + model del pod. S'enllaça com a
+    # settings.json; els paquets ja vénen incrustats a la imatge (Dockerfile 4b).
+    if [ -f /workspace/ia-agent/pi/settings.pod.json ]; then
+        ln -sfn /workspace/ia-agent/pi/settings.pod.json /root/.pi/agent/settings.json
+    fi
 fi
 
 # 8. Aixecar sessió tmux 'agent' en segon pla

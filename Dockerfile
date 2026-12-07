@@ -48,9 +48,18 @@ RUN curl -fsSL "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/${TARGETA
     && curl -fsSL "https://github.com/mikefarah/yq/releases/latest/download/yq_linux_${TARGETARCH}" \
     -o /usr/local/bin/yq && chmod +x /usr/local/bin/yq
 
-# 4. Agents IA: Gemini CLI (@google/gemini-cli) + pi.dev CLI (@mariozechner/pi-coding-agent)
-RUN npm install -g @google/gemini-cli @mariozechner/pi-coding-agent \
+# 4. Agents IA: Gemini CLI (@google/gemini-cli) + pi.dev CLI (@earendil-works/pi-coding-agent)
+RUN npm install -g @google/gemini-cli @earendil-works/pi-coding-agent \
     && ln -s $(which gemini) /usr/local/bin/agy 2>/dev/null || true
+
+# 4b. Preinstal·lar extensions/skills de Pi. Font de veritat: ia-agent/pi/settings.pod.json.
+#     Queden incrustats a node_modules -> arrencada instantània. Si settings.pod.json
+#     canvia, Pi els reconcilia sol en arrencar. pi-playwright exclòs a propòsit (tot via SSH).
+RUN for pkg in pi-memory pi-lens @juicesharp/rpiv-ask-user-question pi-web-access \
+        @dietrichgebert/ponytail pi-sessions pi-powerline-footer pi-tps-stats; do \
+      timeout 180 pi install "npm:${pkg}" </dev/null \
+        || echo "WARN: ${pkg} not preinstalled (Pi self-heals at first run)"; \
+    done
 
 # 5. Configuració tmux i auto-attach en entrar per SSH interactiu
 RUN printf 'set -g mouse on\nset -g history-limit 50000\nset -g base-index 1\nset -g default-terminal "screen-256color"\n' > /root/.tmux.conf \
