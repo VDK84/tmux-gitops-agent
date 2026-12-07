@@ -67,10 +67,14 @@ done
 # 6. Exportar variables d'entorn de K8s per a les sessions SSH (tmux no hereta l'entorn de sshd per defecte)
 env | grep -E '^(KUBERNETES_|APP_VERSION|FORGEJO_|GIT_BOT_|GEMINI_|PATH)' > /etc/environment || true
 
-# 7. Enllaçar memòria persistent des d'infra
+# 7. Enllaçar configuració persistent des de ia-agent (memòria, skills i models)
+# (l'antic /workspace/infra/agent-memory ja no existeix des de la migració)
 mkdir -p /root/.pi/agent /root/.gemini
-if [ -d "/workspace/infra/agent-memory" ]; then
-    ln -sfn /workspace/infra/agent-memory /root/.pi/agent/memory
+if [ -d "/workspace/ia-agent" ]; then
+    ln -sfn /workspace/ia-agent/memory /root/.pi/agent/memory
+    ln -sfn /workspace/ia-agent/skills /root/.pi/agent/skills
+    # El pod no resol RAIMAX392 (només mDNS) -> models.pod.json usa la IP directa
+    ln -sfn /workspace/ia-agent/pi/models.pod.json /root/.pi/agent/models.json
 fi
 
 # 8. Aixecar sessió tmux 'agent' en segon pla
