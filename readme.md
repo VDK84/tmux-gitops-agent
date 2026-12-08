@@ -9,7 +9,7 @@ L'agent opera sota la identitat de **Zaku** (`zakurosa@gmail.com`).
 ## 🏗️ Arquitectura i Filosofia
 
 * **Connexió Nativa via SSH:** Disposa d'un servidor `openssh-server` configurat de forma segura (només autenticació per clau pública). En entrar per SSH, s'auto-enganxa automàticament a la sessió persistent `tmux` anomenada `agent`.
-* **Doble Motor d'IA:** Inclou tant **Gemini CLI** (`gemini` / `agy` via `@google/gemini-cli`) com **pi.dev** (`pi` via `@mariozechner/pi-coding-agent`), llestos per operar sobre el codi.
+* **Doble Motor d'IA:** Inclou tant **Gemini CLI** (`gemini` / `agy` via `@google/gemini-cli`) com **pi.dev** (`pi` via `@earendil-works/pi-coding-agent`), llestos per operar sobre el codi.
 * **Stateless / Sense PVC:** El contenidor no utilitza volums persistents (Longhorn). Qualsevol estat o memòria a llarg termini es guarda directament als repositoris de Git (ex. `infra/agent-memory`), garantint arrencades netes i zero bloquejos de volums RWO en cas de reinici o migració de node.
 * **Identitat Aïllada (Compte Bot `Zaku`):** L'agent opera amb un usuari dedicat de Forgejo (`Zaku`, `zakurosa@gmail.com`), separant les seves Pull Requests i *commits* de la sessió personal de l'administrador (`VDK84`).
 * **Flux GitOps Estricte:** L'agent treballa sobre branques `feature/*` a **Forgejo** (font de desenvolupament amb accés *WRITE*) i obre Pull Requests per a revisió humana abans de fusionar a `main` (que es replica a GitHub en mode *READ-only* per a ArgoCD). Consulta el manual complet a [AGENTS.md](AGENTS.md).
@@ -36,7 +36,7 @@ L'agent opera sota la identitat de **Zaku** (`zakurosa@gmail.com`).
 
 | Categoria | Eines |
 | --- | --- |
-| **Agents d'IA & Terminal** | `gemini` / `agy` (`@google/gemini-cli`), `pi` (`@mariozechner/pi-coding-agent`), `tmux`, `openssh-server`, `less`, `vim-tiny`, `nano`, `tree`, `procps` |
+| **Agents d'IA & Terminal** | `gemini` / `agy` (`@google/gemini-cli`), `pi` (`@earendil-works/pi-coding-agent`), `tmux`, `openssh-server`, `less`, `vim-tiny`, `nano`, `tree`, `procps` |
 | **Kubernetes & GitOps** | `kubectl`, `helm`, `argocd` CLI, `yq` |
 | **Git & Forgejo** | `git`, `tea` (Forgejo/Gitea CLI), `gitleaks` (pre-commit hook anti-leaks) |
 | **Seguretat & PKI** | `bao` (OpenBao CLI), `step` (Smallstep CA CLI), `openssl`, `age`, `pwgen`, `gnupg` |
@@ -81,7 +81,13 @@ En entrar per SSH, la sessió s'enganxa automàticament al `tmux` `agent` amb l'
 kubectl exec -it -n ai deploy/agent-workspace -- tmux attach -t agent
 ```
 
-### 3. Comandes i Àlies Ràpids dins el Contenidor
+### 3. Teclat, locale i accents (català/espanyol)
+
+El contenidor s'executa amb locale **`C.UTF-8`** (`LANG=C.UTF-8` al Dockerfile + exportat a `/etc/environment` i a l'entorn global de tmux), de manera que tmux, bash, git i les eines tracten correctament els caràcters accents i catalans (`à è í ò ù ç · l·l`).
+
+**Important:** el layout de teclat es genera al **client** (Windows), no al Contenidor. Per escriure accents i la c trencada cal afegir el layout **Català** a Windows (Configuració → Hora i idioma → Idioma → Català → Opcions → Teclat): el layout espanyol **no inclou** la `ç` ni la `l·l`, el català sí. Es canvia amb `Win + Espai`.
+
+### 4. Comandes i Àlies Ràpids dins el Contenidor
 
 * **Agents d'IA:**
   ```bash

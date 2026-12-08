@@ -12,6 +12,9 @@ ARG APP_VERSION=0.1.0
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV APP_VERSION=${APP_VERSION}
+# Locale UTF-8 (C.UTF-8 ja inclòs a Debian slim): evita que tmux/bash/git malmeti
+# accents i caràcters catalans (à è í ò ù ç ·) en sessions SSH interactives
+ENV LANG=C.UTF-8
 
 # 1. Paquets base, servidor SSH, diagnòstic de xarxa, crypto i cerca
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -62,7 +65,7 @@ RUN for pkg in pi-memory pi-lens @juicesharp/rpiv-ask-user-question pi-web-acces
     done
 
 # 5. Configuració tmux i auto-attach en entrar per SSH interactiu
-RUN printf 'set -g mouse on\nset -g history-limit 50000\nset -g base-index 1\nset -g default-terminal "screen-256color"\n' > /root/.tmux.conf \
+RUN printf 'set -g mouse on\nset -g history-limit 50000\nset -g base-index 1\nset -g default-terminal "screen-256color"\nset-environment -g LANG C.UTF-8\n' > /root/.tmux.conf \
     && printf 'alias sync-clean="for d in /workspace/*/.git; do repo=\$(dirname \$d); echo \"==> Netejant \$repo\"; git -C \$repo fetch origin && git -C \$repo checkout main && git -C \$repo reset --hard origin/main && git -C \$repo clean -fd; done"\nalias agy="gemini"\n' >> /root/.bashrc \
     && printf '\n# Auto-enganxar a la sessió tmux en entrar per SSH interactiu\nif [[ -n "$SSH_CONNECTION" ]] && [[ -z "$TMUX" ]] && [[ $- == *i* ]]; then\n  exec tmux new-session -A -s agent\nfi\n' >> /root/.bashrc
 

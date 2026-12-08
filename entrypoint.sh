@@ -65,7 +65,7 @@ for repo in "${REPOS[@]}"; do
 done
 
 # 6. Exportar variables d'entorn de K8s per a les sessions SSH (tmux no hereta l'entorn de sshd per defecte)
-env | grep -E '^(KUBERNETES_|APP_VERSION|FORGEJO_|GIT_BOT_|GEMINI_|PATH)' > /etc/environment || true
+env | grep -E '^(KUBERNETES_|APP_VERSION|FORGEJO_|GIT_BOT_|GEMINI_|PATH|LANG|LC_)' > /etc/environment || true
 
 # 7. Enllaçar configuració persistent des de ia-agent (memòria, skills i models)
 # (l'antic /workspace/infra/agent-memory ja no existeix des de la migració)
